@@ -12,7 +12,10 @@ import {
 } from '../lib/voice.js';
 import { toast } from '../lib/ui.jsx';
 
-const SAVE = 'eyeze_patient_v2';
+// Saved progress key. Bump the version when the saved shape changes, so progress saved by an
+// older build is ignored instead of crashing a screen (v2 data blanked the result/messages screens).
+const SAVE = 'eyeze_patient_v3';
+try { localStorage.removeItem('eyeze_patient_v2'); } catch { /* blocked */ }
 
 export function freshP() {
   return {
@@ -53,6 +56,12 @@ app.subscribe(() => {
   const { listening, modal, login, pick, heard, ...keep } = p;
   try { localStorage.setItem(SAVE, JSON.stringify({ lang, p: keep })); } catch { /* storage full or blocked */ }
 });
+
+/** Throw away saved progress and go home (used by the crash safety net). Sign-in and sent reports are kept. */
+export function resetProgress() {
+  try { localStorage.removeItem(SAVE); } catch { /* blocked */ }
+  app.set({ p: freshP() });
+}
 
 /* ---------------- helpers ---------------- */
 export const L = () => app.get().lang;
